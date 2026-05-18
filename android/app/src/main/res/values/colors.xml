@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Matches AppColors.background ("warm cream") so the launch window
+         shows the app's own background, not a white/black flash, before
+         the Flutter engine draws its first frame. -->
+    <color name="splash_background">#FFFAF4EA</color>
+</resources>

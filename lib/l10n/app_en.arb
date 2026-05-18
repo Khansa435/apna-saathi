@@ -1,0 +1,89 @@
+{
+  "@@locale": "en",
+
+  "appName": "Apna Saathi",
+  "@appName": { "description": "App name, both locales use the wordmark." },
+
+  "languagePickerTitle": "Choose a language",
+  "languageEnglish": "English",
+  "languageUrdu": "اردو",
+  "continueLabel": "Continue",
+
+  "nameEntryTitle": "What should Saathi call you?",
+  "nameEntryHint": "Your name",
+
+  "greeting": "Hello, {name}",
+  "@greeting": {
+    "description": "Home screen greeting.",
+    "placeholders": { "name": { "type": "String", "example": "Amber" } }
+  },
+
+  "tapAndSpeak": "Tap and speak",
+  "@tapAndSpeak": { "description": "Label under the home microphone button." },
+
+  "learnTitle": "Learn",
+  "learnSubtitle": "Grow your skills",
+  "doTitle": "Do",
+  "doSubtitle": "Help in the moment",
+  "rememberTitle": "Remember",
+  "rememberSubtitle": "Saathi remembers for you",
+
+  "settingsTitle": "Settings",
+  "settingsLanguage": "Language",
+  "sayItAgain": "Say it again",
+
+  "comingSoon": "Coming soon",
+  "@comingSoon": { "description": "Placeholder text on feature shells not yet built." },
+
+  "tmaTitle": "Tell Me About",
+  "@tmaTitle": { "description": "Learn → Tell Me About screen title." },
+  "tmaEmptyTitle": "Show me or tell me",
+  "tmaEmptyHint": "Tap the camera to take a picture, or tap the mic to ask a question.",
+  "tmaThinking": "Saathi is thinking…",
+  "tmaShow": "Show",
+  "tmaTell": "Tell",
+
+  "whatToWearTitle": "What to wear",
+  "wtwWeatherQuestion": "How is the weather today?",
+  "bandHot": "Hot",
+  "bandMild": "Mild",
+  "bandCool": "Cool",
+  "bandCold": "Cold",
+  "wtwIdentifyButton": "Show Saathi the clothing",
+  "wtwGarmentTempHint": "Type the clothing name — temporary",
+  "wtwTellMe": "Tell me",
+  "wtwStep1Name": "Today's weather",
+  "wtwStep1Body": "Today it is {band}.",
+  "@wtwStep1Body": { "placeholders": { "band": { "type": "String" } } },
+  "wtwStep2Name": "This clothing",
+  "wtwStep2Body": "This is the {garment}.",
+  "@wtwStep2Body": { "placeholders": { "garment": { "type": "String" } } },
+  "wtwStep3Name": "What to do",
+  "wtwStep3Hot": "It is hot today. Choose something light and airy.",
+  "wtwStep3Mild": "The weather is pleasant. This is fine to wear.",
+  "wtwStep3Cool": "It is a little cool. Add something warm if you go out.",
+  "wtwStep3Cold": "It is cold. Wear something thick and warm.",
+
+  "cookWithMeTitle": "Cook with me",
+  "recipeVaultEmpty": "No recipes yet",
+  "addRecipe": "Add a new recipe",
+  "recipeStepsCount": "{count} steps",
+  "@recipeStepsCount": { "placeholders": { "count": { "type": "int" } } },
+
+  "answerFallback": "Let's look at this together.",
+
+  "tmaStep1Name": "What is it?",
+  "tmaStep2Name": "Where is it from?",
+  "tmaStep3Name": "How do we use it?",
+
+  "itoStep1Name": "What this is",
+  "itoStep2Name": "What I can see",
+  "itoStep3Name": "What to do",
+
+  "verdictFresh": "fresh",
+  "verdictRipe": "ripe",
+  "verdictSpoiled": "spoiled",
+  "verdictMismatched": "mismatched",
+  "verdictFine": "fine",
+  "verdictUnsure": "not sure"
+}

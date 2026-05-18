@@ -1,0 +1,75 @@
+name: saathi
+description: "Saathi (ساتھی) — offline, voice-first, bilingual companion app."
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.8.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # On-device AI (single model: Gemma 4 E2B via LiteRT-LM)
+  flutter_gemma: ^0.15.2
+
+  # State
+  provider: ^6.1.2
+
+  # Voice out / audio
+  flutter_tts: ^4.2.0
+  just_audio: ^0.9.42
+
+  # Voice in / ASR (strict on-device, English only this pass)
+  speech_to_text: ^7.3.0
+
+  # Audio capture
+  record: ^5.1.2
+
+  # Vision input
+  camera: ^0.11.0+2
+  image_picker: ^1.1.2
+
+  # Weather heuristic (offline)
+  geolocator: ^13.0.1
+
+  # Platform glue
+  permission_handler: ^11.3.1
+  shared_preferences: ^2.3.2
+  path_provider: ^2.1.4
+  wakelock_plus: ^1.2.8
+  intl: any
+
+# record 5.2.1 pulls record_platform_interface 1.5.0 (new) but resolves
+# record_linux 0.7.2 (old) — the old Linux impl is missing startStream and
+# has the pre-{request} hasPermission signature, which fails the Dart kernel
+# compile of the federated plugin graph. We target Android only, so bumping
+# the (unused) Linux impl to a version built against the new interface is a
+# zero-risk fix for the Android demo build.
+dependency_overrides:
+  record_linux: ^1.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.1
+
+flutter:
+  uses-material-design: true
+  generate: true # enables gen-l10n from l10n.yaml
+
+  # No bundled assets in v1. v2 reminders: assets/melodies/ (§7 .ogg
+  # loops), assets/icons/.
+
+  # Bundle once the .ttf is downloaded (assets/fonts/NotoNastaliqUrdu-Regular.ttf).
+  # Until then the app falls back to the platform Urdu font gracefully (brief §2.7).
+  # fonts:
+  #   - family: NotoNastaliqUrdu
+  #     fonts:
+  #       - asset: assets/fonts/NotoNastaliqUrdu-Regular.ttf
+  #         weight: 400
+  #       - asset: assets/fonts/NotoNastaliqUrdu-Medium.ttf
+  #         weight: 500

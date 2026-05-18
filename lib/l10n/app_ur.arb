@@ -1,0 +1,78 @@
+{
+  "@@locale": "ur",
+
+  "appName": "اپنا ساتھی",
+
+  "languagePickerTitle": "زبان منتخب کرو",
+  "languageEnglish": "English",
+  "languageUrdu": "اردو",
+  "continueLabel": "آگے بڑھو",
+
+  "nameEntryTitle": "ساتھی تمہیں کیا کہہ کر بلائے؟",
+  "nameEntryHint": "تمہارا نام",
+
+  "greeting": "السلام علیکم، {name}",
+
+  "tapAndSpeak": "دباؤ اور بولو",
+
+  "learnTitle": "سیکھو",
+  "learnSubtitle": "اپنی صلاحیتیں بناؤ",
+  "doTitle": "کرو",
+  "doSubtitle": "ابھی مدد کرو",
+  "rememberTitle": "یاد",
+  "rememberSubtitle": "ساتھی تمہاری یاد رکھے",
+
+  "settingsTitle": "ترتیبات",
+  "settingsLanguage": "زبان",
+  "sayItAgain": "دوبارہ کہو",
+
+  "comingSoon": "جلد آ رہا ہے",
+
+  "tmaTitle": "بتاؤ اس کے بارے میں",
+  "tmaEmptyTitle": "دکھاؤ یا بتاؤ",
+  "tmaEmptyHint": "تصویر لینے کے لیے کیمرہ دبائیں، یا سوال کرنے کے لیے مائیک دبائیں۔",
+  "tmaThinking": "ساتھی سوچ رہا ہے…",
+  "tmaShow": "دکھاؤ",
+  "tmaTell": "بتاؤ",
+
+  "whatToWearTitle": "کیا پہنوں؟",
+  "wtwWeatherQuestion": "آج موسم کیسا ہے؟",
+  "bandHot": "گرم",
+  "bandMild": "معتدل",
+  "bandCool": "ٹھنڈا",
+  "bandCold": "سرد",
+  "wtwIdentifyButton": "ساتھی کو کپڑا دکھاؤ",
+  "wtwGarmentTempHint": "کپڑے کا نام لکھو — عارضی",
+  "wtwTellMe": "بتاؤ",
+  "wtwStep1Name": "آج کا موسم",
+  "wtwStep1Body": "آج موسم {band} ہے۔",
+  "wtwStep2Name": "یہ کپڑا",
+  "wtwStep2Body": "یہ {garment} ہے۔",
+  "wtwStep3Name": "کیا کرو",
+  "wtwStep3Hot": "آج گرمی ہے۔ ہلکا اور کھلا کپڑا پہنو۔",
+  "wtwStep3Mild": "موسم خوشگوار ہے۔ یہ پہننا ٹھیک ہے۔",
+  "wtwStep3Cool": "تھوڑی ٹھنڈ ہے۔ باہر جاؤ تو کچھ گرم پہن لو۔",
+  "wtwStep3Cold": "سردی ہے۔ موٹا اور گرم کپڑا پہنو۔",
+
+  "cookWithMeTitle": "آؤ پکائیں",
+  "recipeVaultEmpty": "ابھی کوئی ترکیب نہیں",
+  "addRecipe": "نئی ترکیب شامل کرو",
+  "recipeStepsCount": "{count} مراحل",
+
+  "answerFallback": "آؤ اسے مل کر دیکھتے ہیں۔",
+
+  "tmaStep1Name": "یہ کیا ہے؟",
+  "tmaStep2Name": "یہ کہاں سے آتا ہے؟",
+  "tmaStep3Name": "اسے کیسے استعمال کرتے ہیں؟",
+
+  "itoStep1Name": "یہ کیا ہے",
+  "itoStep2Name": "مجھے کیا نظر آتا ہے",
+  "itoStep3Name": "کیا کرنا ہے",
+
+  "verdictFresh": "تازہ",
+  "verdictRipe": "پکا ہوا",
+  "verdictSpoiled": "خراب",
+  "verdictMismatched": "بے میل",
+  "verdictFine": "ٹھیک",
+  "verdictUnsure": "یقین نہیں"
+}
