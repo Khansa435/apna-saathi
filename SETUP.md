@@ -1,212 +1,192 @@
-# Saathi — Setup & Status
+# Saathi — Setup & Submission Notes
 
-Last updated: May 16, 2026, 11:50 PM Lahore
+**Submission to The Gemma 4 Good Hackathon** (Kaggle × Google DeepMind, April 2 – May 18, 2026)
 
-## What Saathi is
+An offline, voice-first, bilingual (English / Urdu) Android companion app for adults with
+intellectual and learning disabilities. Every inference runs **on-device** on **Gemma 4 E2B**
+via **Google AI Edge LiteRT-LM**. There are no network calls in the user-facing flow: no
+cloud, no telemetry, no analytics, and no data leaves the phone.
 
-An offline, voice-first, bilingual (English/Urdu) mobile companion app for **Amber**, a 21-year-old woman in Lahore with intellectual and learning disabilities. Three pillars: **Learn**, **Do**, **Remember**. Powered by **Gemma 4 E2B** running on-device via **LiteRT-LM**. Target device: **Infinix X689B** (Android 11, mt6768 chip).
+The app is organised around three pillars — **Learn**, **Do**, **Remember** — and its default
+answer shape is three short, plain-language steps, spoken aloud.
 
-For full design rationale and Amber's profile, see `project_brief.md`. For the tech stack, see `saathi_tech_brief.md`.
+---
+
+## Track alignment
+
+| Track | Fit |
+|---|---|
+| **Impact — Digital Equity & Inclusivity** | Primary. The intended user is an Urdu-speaking adult with an intellectual disability who cannot reliably read. Every feature is operable by voice and image alone, and the interface is designed around comprehension rather than literacy. |
+| **Special Technology — Google AI Edge / LiteRT** | Strong. The entire inference path is LiteRT-LM with the GPU backend, loading a `.litertlm` Gemma 4 E2B checkpoint through `flutter_gemma`. |
+| **Special Technology — resource-constrained hardware** | Strong. Verified end to end on an Infinix X689B: a budget Android 11 handset on a MediaTek mt6768, not a flagship. This is the class of device the intended user actually owns. |
+| **Main Track** | Secondary. |
+
+The hackathon's stated emphasis is AI for environments defined by low connectivity, strict
+privacy needs, and limited infrastructure. All three apply here: a disability-support tool
+handles sensitive personal information, the user is not in a position to consent meaningfully
+to cloud processing, and the target device is entry-level. Running Gemma 4 locally is not a
+technical flourish in this project — it is what makes the product acceptable to ship.
+
+## How Gemma 4 is used
+
+Three distinct inference paths, all through one on-device model:
+
+1. **Text → three steps.** A spoken question is transcribed on-device and answered as exactly
+   three plain sentences.
+2. **Vision → three steps.** The user photographs something and asks about it. The model
+   receives the image and the question together and answers in the same three-sentence shape.
+3. **Task → three ordered steps.** A task is decomposed into three sequential actions to
+   perform, used by the "Do it with Me" walkthrough.
+
+All three share one prompt discipline: exactly three sentences, one per line, vocabulary a
+child could follow, no greetings or list markers. Both English and Urdu prompt templates are
+maintained, with Urdu authored in Unicode logical order. Model output is coerced into exactly
+three cards — extra sentences truncated, short output padded from a localized fallback — so
+the UI can never present a broken or empty answer. This matters more than it sounds: the
+product rule is that the user must never encounter a failure state.
+
+## Requirements
+
+| | |
+|---|---|
+| Flutter | Dart SDK `>=3.8.0 <4.0.0` |
+| Android | `minSdk 26` (required by `flutter_gemma`) |
+| Device | A physical Android device. The emulator has no usable GPU backend for LiteRT-LM. |
+| Storage | ~3 GB free on the device for the model file |
+
+Reference device: Infinix X689B, Android 11, MediaTek mt6768, GPU backend.
 
 ## Repository layout
 
 ```
-Gemma 4 good/
-├── android/                    # Android scaffold from flutter create
-├── assets/
-│   ├── climate/                # Pakistan city monthly highs/lows JSON
-│   ├── fonts/                  # Noto Nastaliq Urdu
-│   └── melodies/               # Reserved for Sing the Lesson (v2)
+.
+├── android/                 # Android host project (minSdk raised to 26)
 ├── lib/
-│   ├── core/                   # theme, routing, providers, data utilities
+│   ├── core/                # theme, routing, providers, settings repository
 │   ├── features/
-│   │   ├── learn/              # Tell Me About advisor + (TBD) screen
-│   │   ├── do/                 # What to Wear + Cook with Me (data) + Is This OK advisor
-│   │   ├── remember/           # Yaad write-side (DiaryLogger + FileYaadRepository)
-│   │   ├── home/
-│   │   ├── onboarding/
-│   │   └── settings/
-│   ├── l10n/                   # ARB files for en + ur, generated localizations
-│   ├── shared/                 # ThreeStepResponse, ThreeStepOutput widget
+│   │   ├── home/            # pillar navigation + language toggle
+│   │   ├── onboarding/      # language picker, name entry
+│   │   ├── learn/
+│   │   │   └── tell_me_about/   # GemmaService, ASR, TTS, camera, screen
+│   │   ├── do/
+│   │   │   └── task_helper/     # ordered-step task walkthrough
+│   │   ├── remember/        # diary logger + file-backed repository
+│   │   ├── settings/
+│   │   ├── shared/          # pillar scaffold
+│   │   └── dev/             # Gemma smoke-test screen
+│   ├── l10n/                # app_en.arb / app_ur.arb + generated localizations
+│   ├── shared/              # ThreeStepResponse model
 │   └── main.dart
-├── mockups/                    # The 5 final mockup HTML files (visual targets)
-├── test/                       # 6 test suites, 40 tests, all green
-├── project_brief.md            # WHAT and WHY
-├── saathi_tech_brief.md        # HOW (stack)
-├── KICKOFF_MESSAGE.md          # Tomorrow's first message to Claude Code
-└── SETUP.md                    # This file
+├── test/                    # unit tests for ThreeStepResponse
+├── l10n.yaml
+└── pubspec.yaml
 ```
 
-## State as of pause (May 16, 11:50 PM)
+## Setup
 
-### What's built and tested
+### 1. Dependencies and localizations
 
-- 600+ lines of clean Dart, **40 tests across 6 suites, all green**
-- `flutter test`, `flutter analyze`, `flutter gen-l10n` all pass
-- Home screen + 3-pillar navigation + language toggle with full RTL
-- ARB localization for en + ur, Noto Nastaliq Urdu font bundled
-- Do → What to Wear: screen, advisor, manual weather chips, DiaryLogger wired
-- Cook with Me data layer (Recipe model + FileRecipeVault + RecipeVaultScreen) — screens for recorder and cook-through TBD
-- Tell Me About advisor + Is This OK advisor — screens TBD
-- Yaad write-side wired into main.dart via `Provider<DiaryLogger>` + `Provider<YaadRepository>`
-- `minSdk = 26` in `android/app/build.gradle.kts` (flutter_gemma requires API 26+)
-- Gradle 8.14 distribution already downloaded and extracted at `C:/Users/BiM/.gradle/wrapper/dists/gradle-8.14-all/`
-- `android/` scaffold generated via `flutter create`
-
-### Pre-staged on the laptop
-
-- **Gemma 4 E2B model**: `C:/Users/BiM/Downloads/gemma-4-E2B-it.litertlm` (~2.59 GB, downloaded manually from Hugging Face). To be pushed to phone via `adb push <path> /data/local/tmp/llm/gemma-4-E2B-it.litertlm` instead of in-app download UX.
-- **Hugging Face token**: not needed (model already downloaded).
-
-### Blocked at pause (resolved by tomorrow)
-
-- `flutter run -d 066943316K105241 -v` stalled twice during Gradle `assembleDebug`
-- Java alive (~480 MB working set) but CPU climbed less than 0.5% per minute
-- Likely slow Pakistani internet to `dl.google.com` or `repo.maven.apache.org`
-- Pattern reproduced twice. Killed cleanly both times.
-
-## Tomorrow's resume plan
-
-### Step 1 — Open everything
-
-1. Open VS Code on this folder.
-2. Open a new terminal: `Ctrl + ` (backtick).
-3. Run: `claude`
-4. **Drag the `mockups/` folder into Claude Code's input.**
-5. Paste the kickoff message from `KICKOFF_MESSAGE.md`.
-
-### Step 2 — Retry smoke run
-
-In Claude Code's prompt:
-
-```
-! C:/flutter/bin/flutter.bat run -d 066943316K105241 -v
+```bash
+flutter pub get
+flutter gen-l10n
 ```
 
-Watch the verbose output stream live. Run in a separate PowerShell window every 5 minutes:
+`flutter gen-l10n` regenerates `lib/l10n/app_localizations*.dart` from the ARB files. Run it
+after any string change.
 
-```powershell
-Get-Process java -ErrorAction SilentlyContinue | Format-Table Id, ProcessName, CPU, WS
+> `pubspec.yaml` carries a `dependency_overrides` entry pinning `record_linux: ^1.0.0`. This is
+> deliberate — the resolved `record_linux 0.7.2` is built against an older platform interface
+> and fails the Dart kernel compile of the federated plugin graph. The project targets Android
+> only, so bumping the unused Linux implementation is safe.
+
+### 2. Obtain the model
+
+Download `gemma-4-E2B-it.litertlm` (~2.6 GB) from Hugging Face or Kaggle. This file is **not**
+committed to the repository.
+
+### 3. Push the model to the device
+
+`GemmaService` loads from the app's external files directory, so the file must be placed there
+and named exactly `gemma-4-E2B-it.litertlm`:
+
+```bash
+adb devices                      # confirm the device is attached
+adb shell mkdir -p /sdcard/Android/data/com.example.saathi/files
+adb push gemma-4-E2B-it.litertlm /sdcard/Android/data/com.example.saathi/files/
 ```
 
-**Decision rule:** If Java CPU climbs less than 20 seconds per minute for 5 minutes straight, stop and tell Claude Code "stalled — add Aliyun + Tencent Maven mirrors to android/build.gradle.kts". Otherwise, keep waiting (first builds legitimately take 10–25 min).
+Transfer takes roughly 3–5 minutes over USB. Installing the APK first creates the target
+directory automatically.
 
-### Step 3 — Push Gemma model to phone
+### 4. Run
 
-After smoke run succeeds (app launches on Infinix):
-
-```powershell
-C:\Users\BiM\AppData\Local\Android\sdk\platform-tools\adb.exe -s 066943316K105241 shell mkdir -p /data/local/tmp/llm
-C:\Users\BiM\AppData\Local\Android\sdk\platform-tools\adb.exe -s 066943316K105241 push "C:\Users\BiM\Downloads\gemma-4-E2B-it.litertlm" /data/local/tmp/llm/gemma-4-E2B-it.litertlm
+```bash
+flutter run
 ```
 
-This takes ~3–5 minutes over USB. Then Claude Code wires `flutter_gemma` to load from that path.
+First load takes roughly 29 seconds on the reference device. The model is held for the process
+lifetime and is not disposed on navigation, so that cost is paid once per session. A
+"Preparing Saathi…" indicator is shown while `GemmaState` is `loading`.
 
-### Step 4 — Build the 5 features per mockups
+### 5. Verify
 
-See `KICKOFF_MESSAGE.md` for the day-by-day breakdown of features 1–5.
+The **Gemma smoke test** screen (`lib/features/dev/gemma_smoke_test_screen.dart`) exercises the
+model end to end and is the fastest way to confirm the model file, path, and backend are
+correct before touching feature screens. Reviewers reproducing the build should start here.
 
-## v1 demo scope (locked May 16, 11:30 PM)
+```bash
+flutter analyze
+flutter test
+```
 
-Build these 5 features, matching mockups in `mockups/`:
+## Engineering notes on the LiteRT-LM integration
 
-1. **Home** (`01-home.html`) — Language pill toggle (EN/UR), no mic, 3 colour-coded pillars. Language persists via `shared_preferences`.
+`lib/features/learn/tell_me_about/gemma_service.dart` is a process-lifetime singleton wrapping
+`flutter_gemma 0.15.2`. Most of what is non-obvious about running Gemma 4 on a mid-range
+Android GPU is encoded there:
 
-2. **Learn → Tell Me About** (`02-learn-entry.html`, `03-learn-output.html`) — Camera Show (primary) + mic Tell (secondary). NO typing. Gemma 4 generates 3-step response. TTS reads each card aloud as it appears. Auto-logs to Yaad.
+- **Text and vision are separate engine configurations.** The first image request tears the
+  model down and rebuilds it with `supportImage: true`. The *model* must be closed, not just
+  the chat — `getActiveModel` keys its instance-reuse branch on spec name alone and will
+  otherwise return the cached text-only engine (`max_num_images: 0`), which segfaults when
+  handed an image.
+- **A monotonic load token guards against races.** If a vision reload supersedes an in-flight
+  text preload, the stale load discards its result instead of overwriting the newer model.
+- **Close the chat session before opening a new one.** A second `createChat()` on the same
+  model inherits stale native LiteRT-LM session state and returns truncated output.
+- **Never pass raw image bytes.** Route them through `ImageProcessor.processImage`, or the
+  vision encoder degenerates into repeating text patterns.
+- **`ThinkingResponse` chunks are discarded** so reasoning traces cannot leak into user-facing
+  text. Only `TextResponse` tokens are accumulated.
+- Generation is serialised behind a `_generating` flag, and every failure path resolves to a
+  localized fallback rather than throwing.
 
-3. **Do → What to Wear** (`04-what-to-wear.html`) — Weather as 4 pictures (sun/cloud-sun/cloud/snowflake). Camera Show + mic Tell for clothing. NO typing. 3-step output in coral. Logs to Yaad.
+## Design rules
 
-4. **Remember → Yaad** (`05-yaad.html`) — Today's diary entries with pillar-coloured icons + per-entry volume icons. Auto-reads aloud on screen entry. "Ask Saathi anything" mic at bottom does voice query → substring search → spoken answer.
+These apply to every screen and explain several otherwise-odd choices:
 
-5. **"Say it again"** — Big filled pillar-coloured pill at the bottom of every 3-step output. Replays the full audio.
-
-### Cuts (do NOT build for v1)
-
-- Cook with Me recorder + cook-through (data layer stays as scaffolded)
-- Is This OK? screen (advisor stays)
-- Read with Me (Learn pillar)
-- Sing the Lesson (Learn pillar)
-- Cross-pillar "you saw this before" badge
-- Semantic RAG voice query (substring search only)
-- Caregiver onboarding flow (skip — start at language picker)
-- App localization for new screens beyond what already exists
-- Camera/vision IF Gemma vision fails on the mt6768 chip → fall back to voice-only, label camera as "coming soon"
-
-### Demo video
-
-Not part of dev work. Amber records her own usage afterwards.
-
-## Behaviour rules (apply to ALL screens)
-
-- **Voice-first.** Every feature must be fully usable without reading.
-- **No failure states.** No red X marks, no "wrong," no scores, no retry-or-fail UI. Only "again" or "yes" or "let's try together."
-- **Adult tone.** No cartoon mascots, no kid colours, no Comic Sans. Calm warm aesthetic.
-- **Predictability.** Same gesture always does the same thing.
+- **Voice-first.** Every feature is usable without reading.
+- **No failure states.** No error marks, no scores, no retry-or-fail UI.
+- **Adult tone.** No mascots, no childish palette. The user is an adult.
+- **Predictability.** The same gesture always does the same thing.
 - **One thing per screen.**
-- **"Say it again" always one tap away on every screen with voice output.**
-- **Fully offline.** No internet calls in user-facing flow.
-- **Bilingual.** Locale toggle flips both UI text and voice output. Urdu = full RTL.
-- **All data on-device.** No cloud, no telemetry, no analytics.
-- **The 3-step output is the default answer shape.**
-- **Audio cap: 30 seconds per request.** Enforced at the record layer.
+- **"Say it again"** is one tap away wherever there is voice output.
+- **Fully offline** in the user-facing flow.
+- **Bilingual.** The locale toggle flips UI text and voice output together; Urdu is full RTL.
+- **Audio capped at 30 seconds per request**, enforced at the record layer.
 
-## Critical risks for tomorrow
+## Known limitations
 
-| Risk | Likelihood | Mitigation |
-|---|---|---|
-| Gradle download stalls again | Medium | Add Aliyun + Tencent Maven mirrors fallback |
-| Gemma 4 fails to load on mt6768 chip | Low-Medium | Bridge to Ollama on laptop via `adb reverse` port forwarding (~2 hr fallback) |
-| Urdu ASR accuracy via Gemma is poor | Medium | Demo in English primarily, mention Urdu polish in v2 |
-| Camera/Gemma vision unreliable on this device | Medium | Disable camera button gracefully, voice-only fallback |
-| Long-running flutter run hangs Claude Code's terminal | Done before — high if using Claude Code's built-in shell | ALWAYS run `flutter run` via the `!` prefix in PowerShell |
+- Urdu ASR accuracy is weaker than English; `speech_to_text` is configured for English
+  recognition in this pass. Urdu output (TTS and model text) is fully supported.
+- Vision reliability varies by device GPU. The camera path degrades to voice-only rather than
+  failing hard.
+- The Noto Nastaliq Urdu font is not bundled; the app falls back to the platform Urdu font. The
+  `fonts:` block in `pubspec.yaml` is commented out and ready to enable once the `.ttf` files
+  are added under `assets/fonts/`.
+- One test suite covers `ThreeStepResponse`. Coverage of the service layer is thin — the
+  Gemma paths were validated manually on hardware via the smoke-test screen.
 
-## Quick reference
+## Licence
 
-**Device ID:** `066943316K105241` (Infinix X689B, Android 11)
-
-**Run commands** (use `!` prefix in Claude Code for live output):
-```
-! C:/flutter/bin/flutter.bat run -d 066943316K105241 -v
-! C:/flutter/bin/flutter.bat test
-! C:/flutter/bin/flutter.bat analyze
-! C:/flutter/bin/flutter.bat clean
-```
-
-**adb commands** (in separate PowerShell):
-```
-C:\Users\BiM\AppData\Local\Android\sdk\platform-tools\adb.exe devices
-C:\Users\BiM\AppData\Local\Android\sdk\platform-tools\adb.exe -s 066943316K105241 shell <cmd>
-```
-
-**Process check** (in separate PowerShell):
-```
-Get-Process java -ErrorAction SilentlyContinue | Format-Table Id, ProcessName, CPU, WS
-```
-
-**Process kill** (in separate PowerShell, if anything stalls):
-```
-Get-Process java -ErrorAction SilentlyContinue | Stop-Process -Force
-Get-Process gradle -ErrorAction SilentlyContinue | Stop-Process -Force
-```
-
-## Files in this folder you should know about
-
-- `project_brief.md` — design philosophy, Amber's profile, full feature spec for v2
-- `saathi_tech_brief.md` — full tech stack with all packages
-- `KICKOFF_MESSAGE.md` — exact paste for tomorrow's first Claude Code session
-- `mockups/01-home.html` through `mockups/05-yaad.html` — 5 visual targets for v1 demo
-- `pubspec.yaml` — dependency list (already correct)
-- `lib/` — all existing code (40 tests green)
-- `test/` — all 6 test suites
-
-## TL;DR for tomorrow morning
-
-1. Open VS Code → open this folder → new terminal → `claude`
-2. Drag `mockups/` folder into Claude Code's input
-3. Paste contents of `KICKOFF_MESSAGE.md`
-4. Wait for Claude Code to confirm it's read everything
-5. Run `! C:/flutter/bin/flutter.bat run -d 066943316K105241 -v`
-6. Watch verbose output. Check Java CPU every 5 min from PowerShell.
-7. When smoke run succeeds → push Gemma model to phone via adb → start building features
-
-Saathi ships tomorrow + Friday. Get some sleep. 🌙
+Released under the **Apache License 2.0**, per the hackathon's submission terms.
